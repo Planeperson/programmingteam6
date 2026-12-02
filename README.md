@@ -32,6 +32,7 @@ in design phase
 
 ## How to view the artifacts
 processing 4.0.1
+drag the 123.png and bird.png into proccessing
 
 
 
