@@ -37,7 +37,7 @@ void setup() {
   };
   updateMSelect();
 }
-
+//Enda Tong
 void draw() {
   background(#D3F8FF);
 
@@ -101,7 +101,7 @@ void drawMMenu() {
   textSize(32);
   text("High Score: " + highScore, width/2, height/2 - 120);
 }
-
+//enda tong finished
 void drawPlay() {
   background(#3A61D3);
   P1.display();
@@ -123,7 +123,7 @@ void drawCredits() {
   textSize(200);
   text("Credits", width/2, height/4);
 }
-
+// Jaxon peterson
 void drawEndScreen() {
   background(#D33A3A);
   fill(255);
@@ -180,7 +180,7 @@ void keyPressed() {
     }
   }
 }
-
+// Jaxon peterson finished
 void updateMSelect() {
   for (int i = 0; i < buttons.length; i++) {
     buttons[i].selected = (i == selectedIndex);
