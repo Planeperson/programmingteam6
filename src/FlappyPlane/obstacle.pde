@@ -10,15 +10,21 @@ class Obstacles {
     c1 = color(244);
     resetObstacle();
   }
-  void update() {
+  
+  
+  boolean update() {
     x -= speed;
     if (x + w < 0) {
       resetObstacle();
+      return true;
     }
+    return false;
   }
+  
   void display() {
     image(birdImg, x, y, w, h);
   }
+  
   void resetObstacle() {
     float randomSize = random(75, 225); 
     w = randomSize;
