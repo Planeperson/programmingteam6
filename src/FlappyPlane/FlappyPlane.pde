@@ -1,28 +1,51 @@
 // Osha Furness
-MMenuButton Plb;
-MMenuButton Crb;
-MMenuButton Qub;
+MenuButton MPlb;
+MenuButton MCob;
+MenuButton MQub;
+
+MenuButton CUpb;
+MenuButton CLeb;
+MenuButton CDob;
+MenuButton CRib;
+
 Player P1;
 
 Obstacles[] birds;
 int numBirds = 5;
 
-MMenuButton[] buttons;
-int selectedIndex = 0;
-int gameState = 0; 
+MenuButton[] mainButtons;
+int mainSelectedIndex = 0;
+
+MenuButton[] controlButtons;
+int controlSelectedIndex = 0;
+
+int gameState = 0;
 PImage birdImg;
 
 
 int score = 0;
 int highScore = 0;
 
+int upKey = 'W';
+int leftKey = 'A';
+int downKey = 'S';
+int rightKey = 'D';
+
+boolean waitingForKey = false;
+
 void setup() {
   size(1500, 750);
   birdImg = loadImage("birb3.png");
 
-  Plb = new MMenuButton(width/2, height/2);
-  Crb = new MMenuButton(width/2, height/2 + 100);
-  Qub = new MMenuButton(width/2, height/2 + 200);
+  MPlb = new MenuButton(width/2, height/2, "Start");
+  MCob = new MenuButton(width/2, height/2 + 100, "Controls");
+  MQub = new MenuButton(width/2, height/2 + 200, "Quit");
+
+  CUpb = new MenuButton(width/2, height - 500, "Up");
+  CLeb = new MenuButton(width/2, height - 400, "Left");
+  CDob = new MenuButton(width/2, height - 300, "Down");
+  CRib = new MenuButton(width/2, height - 200, "Right");
+
   P1 = new Player();
 
   birds = new Obstacles[numBirds];
@@ -30,12 +53,21 @@ void setup() {
     birds[i] = new Obstacles(birdImg);
   }
 
-  buttons = new MMenuButton[] {
-    Plb,
-    Crb,
-    Qub,
+  mainButtons = new MenuButton[] {
+    MPlb,
+    MCob,
+    MQub,
   };
-  updateMSelect();
+
+  controlButtons = new MenuButton[] {
+    CUpb,
+    CLeb,
+    CDob,
+    CRib,
+  };
+
+  updateMMSelect();
+  updateCSelect();
 }
 //Enda Tong
 void draw() {
@@ -46,7 +78,7 @@ void draw() {
   } else if (gameState == 2) {
     drawPlay();
   } else if (gameState == 3) {
-    drawCredits();
+    drawControls();
   } else if (gameState == 4) {
     drawEndScreen();
   }
@@ -54,7 +86,7 @@ void draw() {
   if (gameState == 2) {
     P1.update();
     for (int i = 0; i < birds.length; i++) {
-     
+
       if (birds[i].update()) {
         score += 10;
         if (score > highScore) {
@@ -62,13 +94,13 @@ void draw() {
         }
       }
 
-     
+
       if (P1.x + P1.w > birds[i].x &&
         P1.x < birds[i].x + birds[i].w &&
         P1.y + P1.h > birds[i].y &&
         P1.y < birds[i].y + birds[i].h) {
 
-        gameState = 4; 
+        gameState = 4;
         break;
       }
     }
@@ -76,7 +108,7 @@ void draw() {
 }
 
 void resetGame() {
-  score = 0; 
+  score = 0;
   P1.x = 100;
   P1.y = height / 2;
   P1.isUp = false;
@@ -91,11 +123,11 @@ void resetGame() {
 
 void drawMMenu() {
   background(#D3F8FF);
-  Plb.display();
-  Crb.display();
-  Qub.display();
-  
-  
+  MPlb.display();
+  MCob.display();
+  MQub.display();
+
+
   fill(0);
   textAlign(CENTER);
   textSize(32);
@@ -108,34 +140,38 @@ void drawPlay() {
   for (int i = 0; i < birds.length; i++) {
     birds[i].display();
   }
-  
-  
+
+
   fill(255);
   textAlign(LEFT, TOP);
   textSize(36);
   text("Score: " + score, 30, 30);
 }
 
-void drawCredits() {
+void drawControls() {
   background(#3AD399);
   fill(0);
   textAlign(CENTER);
-  textSize(200);
-  text("Credits", width/2, height/4);
+  textSize(75);
+  text("Controls", width/2, height/8);
+
+  for (int i = 0; i < controlButtons.length; i++) {
+    controlButtons[i].display();
+  }
 }
 // Jaxon peterson
 void drawEndScreen() {
   background(#D33A3A);
   fill(255);
   textAlign(CENTER, CENTER);
-  
+
   textSize(120);
   text("GAME OVER", width/2, height/3 - 40);
-  
+
   textSize(48);
   text("Final Score: " + score, width/2, height/2);
   text("High Score: " + highScore, width/2, height/2 + 65);
-  
+
   textSize(32);
   text("Press SPACE or ENTER to Play Again", width/2, height/2 + 170);
   text("Press M for Main Menu", width/2, height/2 + 220);
@@ -151,27 +187,34 @@ void keyPressed() {
 
   if (gameState == 0) {
     if ((key == CODED && keyCode == DOWN) || key == 's' || key == 'S') {
-      selectedIndex = (selectedIndex + 1) % buttons.length;
-      updateMSelect();
+      mainSelectedIndex = (mainSelectedIndex + 1) % mainButtons.length;
+      updateMMSelect();
     } else if ((key == CODED && keyCode == UP) || key == 'w' || key == 'W') {
-      selectedIndex = (selectedIndex - 1 + buttons.length) % buttons.length;
-      updateMSelect();
+      mainSelectedIndex = (mainSelectedIndex - 1 + mainButtons.length) % mainButtons.length;
+      updateMMSelect();
     }
     if (keyCode == ENTER || key == ' ') {
-      if (selectedIndex == 0) {
+      if (mainSelectedIndex == 0) {
         resetGame();
         gameState = 2;
-      } else if (selectedIndex == 1) {
+      } else if (mainSelectedIndex == 1) {
         gameState = 3;
-      } else if (selectedIndex == 2) {
+      } else if (mainSelectedIndex == 2) {
         exit();
       }
     }
   } else if (gameState == 2) {
     setPlayerKey(true);
+  } else if (gameState == 3) {
+    if ((key == CODED && keyCode == DOWN) || key == 's' || key == 'S') {
+      controlSelectedIndex = (controlSelectedIndex + 1) % controlButtons.length;
+      updateCSelect();
+    } else if ((key == CODED && keyCode == UP) || key == 'w' || key == 'W') {
+      controlSelectedIndex = (controlSelectedIndex - 1 + controlButtons.length) % controlButtons.length;
+      updateCSelect();
+    }
   } else if (gameState == 4) {
-   
-    if (keyCode == ENTER || key == ' ') {
+   if (keyCode == ENTER || key == ' ') {
       resetGame();
       gameState = 2;
     } else if (key == 'm' || key == 'M') {
@@ -181,9 +224,15 @@ void keyPressed() {
   }
 }
 // Jaxon peterson finished
-void updateMSelect() {
-  for (int i = 0; i < buttons.length; i++) {
-    buttons[i].selected = (i == selectedIndex);
+void updateMMSelect() {
+  for (int i = 0; i < mainButtons.length; i++) {
+    mainButtons[i].selected = (i == mainSelectedIndex);
+  }
+}
+
+void updateCSelect() {
+  for (int i = 0; i < controlButtons.length; i++) {
+    controlButtons[i].selected = (i == controlSelectedIndex);
   }
 }
 
