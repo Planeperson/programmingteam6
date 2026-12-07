@@ -1,6 +1,6 @@
 // Osha Furness
 
-class MMenuButton {
+class MenuButton {
   // Member Variable
   boolean selected;
 
@@ -8,11 +8,14 @@ class MMenuButton {
 
   color c1;
   color c2;
+  
+  String label;
 
   // Constructor
-  MMenuButton(int x, int y) {
+  MenuButton(int x, int y, String label) {
     this.x = x;
     this.y = y;
+    this.label = label;
     w = 300;
     h = 75;
     c1 = color(175);
@@ -30,6 +33,11 @@ class MMenuButton {
     }
     rectMode(CENTER);
     rect(x, y, w, h);
+    
+    fill(selected ? 255 : 0);
+    textAlign(CENTER, CENTER);
+    textSize(28);
+    text(label, x, y);
   }
 
   void move() {
