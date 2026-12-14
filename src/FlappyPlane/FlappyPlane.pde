@@ -19,6 +19,11 @@ int mainSelectedIndex = 0;
 MenuButton[] controlButtons;
 int controlSelectedIndex = 0;
 
+
+int[] secretCode = {0, 0, 0, 0, 1, 1, 0, 1}; // 0 = Up, 1 = Down
+int codeProgress = 0;
+boolean hardMode = false;
+
 int gameState = 0;
 PImage birdImg;
 
@@ -87,10 +92,16 @@ void draw() {
     P1.update();
     for (int i = 0; i < birds.length; i++) {
 
+
       if (birds[i].update()) {
-        score += 10;
-        if (score > highScore) {
-          highScore = score;
+        score += hardMode ? 20 : 10;
+        if (score > highScore) highScore = score;
+      }
+
+      if (hardMode) {
+        if (birds[i].update()) {
+          score += 20;
+          if (score > highScore) highScore = score;
         }
       }
 
@@ -122,30 +133,48 @@ void resetGame() {
 }
 
 void drawMMenu() {
-  background(#D3F8FF);
+  if (hardMode) {
+    background(#8B0000);
+  } else {
+    background(#D3F8FF);
+  }
+  
   MPlb.display();
   MCob.display();
   MQub.display();
 
-
-  fill(0);
+  fill(hardMode ? 255 : 0);
   textAlign(CENTER);
   textSize(32);
   text("High Score: " + highScore, width/2, height/2 - 120);
+  
+  if (hardMode) {
+    text("HARD MODE ACTIVE", width/2, height/2 - 165);
+  }
 }
+
 //enda tong finished
 void drawPlay() {
-  background(#3A61D3);
+  if (hardMode) {
+    background(#B22222); // Red background in Hard Mode
+  } else {
+    background(#3A61D3); // Normal blue background
+  }
+
   P1.display();
   for (int i = 0; i < birds.length; i++) {
     birds[i].display();
   }
 
-
   fill(255);
   textAlign(LEFT, TOP);
   textSize(36);
   text("Score: " + score, 30, 30);
+
+  if (hardMode) {
+    textSize(24);
+    text("HARD MODE", 30, 75);
+  }
 }
 
 void drawControls() {
@@ -214,9 +243,11 @@ void keyPressed() {
     if (k == downKey || k == DOWN) {
       mainSelectedIndex = (mainSelectedIndex + 1) % mainButtons.length;
       updateMMSelect();
+      checkSecretCode(1); // 1 represents Down
     } else if (k == upKey || k == UP) {
       mainSelectedIndex = (mainSelectedIndex - 1 + mainButtons.length) % mainButtons.length;
       updateMMSelect();
+      checkSecretCode(0); // 0 represents Up
     }
     if (keyCode == ENTER || key == ' ') {
       if (mainSelectedIndex == 0) {
@@ -257,6 +288,20 @@ void keyPressed() {
       resetGame();
       gameState = 0;
     }
+  }
+}
+
+void checkSecretCode(int dir) {
+  if (dir == secretCode[codeProgress]) {
+    codeProgress++;
+    
+    // Check if the full 8-step sequence is complete
+    if (codeProgress == secretCode.length) {
+      hardMode = !hardMode;
+      codeProgress = 0;     // Reset so it can be toggled again
+    }
+  } else {
+    codeProgress = (dir == secretCode[0]) ? 1 : 0;
   }
 }
 
