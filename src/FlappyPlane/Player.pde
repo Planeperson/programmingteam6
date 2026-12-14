@@ -44,9 +44,9 @@ class Player {
   }
 
   void setMove(int k, boolean b) {
-    if (k == UP || k == 'w' || k == 'W')    isUp = b;
-    if (k == DOWN || k == 's' || k == 'S')  isDown = b;
-    if (k == LEFT || k == 'a' || k == 'A')  isLeft = b;
-    if (k == RIGHT || k == 'd' || k == 'D') isRight = b;
+    if (k == upKey)    isUp = b;
+    if (k == downKey)  isDown = b;
+    if (k == leftKey)  isLeft = b;
+    if (k == rightKey) isRight = b;
   }
 }
