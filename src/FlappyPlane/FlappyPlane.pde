@@ -155,10 +155,32 @@ void drawControls() {
   textSize(75);
   text("Controls", width/2, height/8);
 
+  CUpb.label = "Up: " + (waitingForKey && controlSelectedIndex == 0 ? "..." : getKeyName(upKey));
+  CLeb.label = "Left: " + (waitingForKey && controlSelectedIndex == 1 ? "..." : getKeyName(leftKey));
+  CDob.label = "Down: " + (waitingForKey && controlSelectedIndex == 2 ? "..." : getKeyName(downKey));
+  CRib.label = "Right: " + (waitingForKey && controlSelectedIndex == 3 ? "..." : getKeyName(rightKey));
+
   for (int i = 0; i < controlButtons.length; i++) {
     controlButtons[i].display();
   }
+
+  textSize(24);
+  if (waitingForKey) {
+    text("Press any key to bind...", width/2, height - 80);
+  } else {
+    text("Press ENTER to rebind | ESC for Main Menu", width/2, height - 80);
+  }
 }
+
+String getKeyName(int k) {
+  if (k == UP) return "UP ARROW";
+  if (k == DOWN) return "DOWN ARROW";
+  if (k == LEFT) return "LEFT ARROW";
+  if (k == RIGHT) return "RIGHT ARROW";
+  if (k == ' ') return "SPACE";
+  return str((char)k);
+}
+
 // Jaxon peterson
 void drawEndScreen() {
   background(#D33A3A);
@@ -180,16 +202,19 @@ void drawEndScreen() {
 void keyPressed() {
   if (key == ESC) {
     key = 0;
+    waitingForKey = false;
     resetGame();
     gameState = 0;
     return;
   }
 
+  int k = (key == CODED) ? keyCode : Character.toUpperCase(key);
+
   if (gameState == 0) {
-    if ((key == CODED && keyCode == DOWN) || key == 's' || key == 'S') {
+    if (k == downKey || k == DOWN) {
       mainSelectedIndex = (mainSelectedIndex + 1) % mainButtons.length;
       updateMMSelect();
-    } else if ((key == CODED && keyCode == UP) || key == 'w' || key == 'W') {
+    } else if (k == upKey || k == UP) {
       mainSelectedIndex = (mainSelectedIndex - 1 + mainButtons.length) % mainButtons.length;
       updateMMSelect();
     }
@@ -206,15 +231,26 @@ void keyPressed() {
   } else if (gameState == 2) {
     setPlayerKey(true);
   } else if (gameState == 3) {
-    if ((key == CODED && keyCode == DOWN) || key == 's' || key == 'S') {
-      controlSelectedIndex = (controlSelectedIndex + 1) % controlButtons.length;
-      updateCSelect();
-    } else if ((key == CODED && keyCode == UP) || key == 'w' || key == 'W') {
-      controlSelectedIndex = (controlSelectedIndex - 1 + controlButtons.length) % controlButtons.length;
-      updateCSelect();
+    if (waitingForKey) {
+      if (controlSelectedIndex == 0) upKey = k;
+      else if (controlSelectedIndex == 1) leftKey = k;
+      else if (controlSelectedIndex == 2) downKey = k;
+      else if (controlSelectedIndex == 3) rightKey = k;
+
+      waitingForKey = false;
+    } else {
+      if (k == downKey || k == DOWN) {
+        controlSelectedIndex = (controlSelectedIndex + 1) % controlButtons.length;
+        updateCSelect();
+      } else if (k == upKey || k == UP) {
+        controlSelectedIndex = (controlSelectedIndex - 1 + controlButtons.length) % controlButtons.length;
+        updateCSelect();
+      } else if (keyCode == ENTER || key == ' ') {
+        waitingForKey = true;
+      }
     }
   } else if (gameState == 4) {
-   if (keyCode == ENTER || key == ' ') {
+    if (keyCode == ENTER || key == ' ') {
       resetGame();
       gameState = 2;
     } else if (key == 'm' || key == 'M') {
@@ -223,7 +259,7 @@ void keyPressed() {
     }
   }
 }
-// Jaxon peterson finished
+
 void updateMMSelect() {
   for (int i = 0; i < mainButtons.length; i++) {
     mainButtons[i].selected = (i == mainSelectedIndex);
@@ -243,9 +279,6 @@ void keyReleased() {
 }
 
 void setPlayerKey(boolean pressed) {
-  if (key == CODED) {
-    P1.setMove(keyCode, pressed);
-  } else {
-    P1.setMove(key, pressed);
-  }
+  int k = (key == CODED) ? keyCode : Character.toUpperCase(key);
+  P1.setMove(k, pressed);
 }
