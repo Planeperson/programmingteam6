@@ -39,7 +39,7 @@ int rightKey = 'D';
 boolean waitingForKey = false;
 
 void setup() {
-  size(1500, 750);
+  fullScreen();
   birdImg = loadImage("birb3.png");
 
   MPlb = new MenuButton(width/2, height/2, "Start");
