@@ -150,6 +150,9 @@ void drawMMenu() {
   
   if (hardMode) {
     text("HARD MODE ACTIVE", width/2, height/2 - 165);
+  } else {
+    textSize(100);
+    text("Flappy Plane", width/2, height/2 - 200);
   }
 }
 
